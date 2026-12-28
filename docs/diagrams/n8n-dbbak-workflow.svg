@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1120" height="620" fill="#ffffff"/>
+  <rect x="12" y="12" width="1096" height="596" fill="none" stroke="#111111" stroke-width="1.5"/>
+
+  <text x="32" y="42" font-size="17" font-weight="700" fill="#111111">Project 14 — n8n Automated Database Backups, GFS Retention &amp; Restore Verification Architecture</text>
+  <text x="32" y="60" font-size="11" fill="#444444">Strictly 127.0.0.1 host bindings | Internal dbbak_net Postgres 16 isolation | Pre-restore SHA-256 tamper guard | HMAC-SHA256 signed alerts</text>
+  <line x1="28" y1="70" x2="1092" y2="70" stroke="#cccccc" stroke-width="1"/>
+
+  <!-- WF 01 Lane -->
+  <rect x="28" y="86" width="1064" height="148" rx="6" fill="#fafafa" stroke="#222222" stroke-width="1.2"/>
+  <text x="42" y="106" font-size="12" font-weight="700" fill="#111111">WORKFLOW 01: Scheduled Backup &amp; GFS Retention (dbbak-wf-01)</text>
+
+  <rect x="44" y="120" width="145" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="116" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">Schedule (02:00 PHT)</text>
+  <text x="116" y="159" text-anchor="middle" font-size="10" fill="#444444">+ POST /dbbak-backup</text>
+
+  <rect x="215" y="120" width="145" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="287" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">X-DBBak-Token</text>
+  <text x="287" y="159" text-anchor="middle" font-size="10" fill="#444444">timingSafeEqual (401)</text>
+
+  <rect x="386" y="120" width="175" height="54" rx="4" fill="#111111" stroke="#111111" stroke-width="1.2"/>
+  <text x="473" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">pg_dump -Fc -Z 6</text>
+  <text x="473" y="159" text-anchor="middle" font-size="10" fill="#dddddd">SHA-256 + 4-Table Hashes</text>
+
+  <rect x="587" y="120" width="170" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="672" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">GFS Retention (7d/4w/3m)</text>
+  <text x="672" y="159" text-anchor="middle" font-size="10" fill="#444444">+ Safety Floor Guard</text>
+
+  <rect x="783" y="120" width="145" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="855" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">HMAC-SHA256 Sign</text>
+  <text x="855" y="159" text-anchor="middle" font-size="10" fill="#444444">POST /alerts/webhook</text>
+
+  <rect x="954" y="120" width="122" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="1015" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">Respond 200</text>
+  <text x="1015" y="159" text-anchor="middle" font-size="10" fill="#444444">Artifact + Retention</text>
+
+  <line x1="189" y1="147" x2="213" y2="147" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="360" y1="147" x2="384" y2="147" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="561" y1="147" x2="585" y2="147" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="757" y1="147" x2="781" y2="147" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="928" y1="147" x2="952" y2="147" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <text x="42" y="216" font-size="10" fill="#555555">Reads dbbak-source-pg (13,000 rows) -&gt; writes /vault/*.dump -&gt; logs backup_artifacts &amp; retention_prune_log in dbbak-meta-pg</text>
+
+  <!-- WF 02 Lane -->
+  <rect x="28" y="248" width="1064" height="156" rx="6" fill="#fafafa" stroke="#222222" stroke-width="1.2"/>
+  <text x="42" y="268" font-size="12" font-weight="700" fill="#111111">WORKFLOW 02: Scheduled Restore Test &amp; SHA-256 Parity Verification (dbbak-wf-02)</text>
+
+  <rect x="44" y="282" width="145" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="116" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">Schedule (03:00 PHT)</text>
+  <text x="116" y="321" text-anchor="middle" font-size="10" fill="#444444">+ POST /dbbak-restore</text>
+
+  <rect x="215" y="282" width="145" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="287" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">Token + ID Regex</text>
+  <text x="287" y="321" text-anchor="middle" font-size="10" fill="#444444">Blocks SQLi / ../ (400)</text>
+
+  <rect x="386" y="282" width="175" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-dasharray="4 2"/>
+  <text x="473" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">Pre-Restore SHA-256</text>
+  <text x="473" y="321" text-anchor="middle" font-size="10" fill="#444444">Mismatch -&gt; Critical Alert</text>
+
+  <rect x="587" y="282" width="170" height="54" rx="4" fill="#111111" stroke="#111111" stroke-width="1.2"/>
+  <text x="672" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Isolated pg_restore</text>
+  <text x="672" y="321" text-anchor="middle" font-size="10" fill="#dddddd">verify_&lt;uuid&gt; -&gt; DROP DB</text>
+
+  <rect x="783" y="282" width="145" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="855" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">4-Table Hash Parity</text>
+  <text x="855" y="321" text-anchor="middle" font-size="10" fill="#444444">+ FK Join Smoke + RTO</text>
+
+  <rect x="954" y="282" width="122" height="54" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="1015" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">HMAC Alert &amp; 200</text>
+  <text x="1015" y="321" text-anchor="middle" font-size="10" fill="#444444">Log restore_test_runs</text>
+
+  <line x1="189" y1="309" x2="213" y2="309" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="360" y1="309" x2="384" y2="309" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="561" y1="309" x2="585" y2="309" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="757" y1="309" x2="781" y2="309" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="928" y1="309" x2="952" y2="309" stroke="#111111" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <text x="42" y="384" font-size="10" fill="#555555">Zero production impact: restores exclusively into ephemeral DB on dbbak-restore-pg, verifies 13,000 rows &amp; SHA-256 parity, then drops DB</text>
+
+  <!-- Bottom Row: WF 03 + Internal Data Plane -->
+  <rect x="28" y="420" width="460" height="170" rx="6" fill="#fafafa" stroke="#222222" stroke-width="1.2"/>
+  <text x="42" y="440" font-size="12" font-weight="700" fill="#111111">WORKFLOW 03: Watchdog (dbbak-wf-03, Every 15 Min)</text>
+  <rect x="44" y="456" width="130" height="50" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="109" y="478" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111111">RPO &amp; Restore SLA</text>
+  <text x="109" y="494" text-anchor="middle" font-size="9.5" fill="#444444">Freshness Windows</text>
+
+  <rect x="192" y="456" width="130" height="50" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="257" y="478" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111111">Alert Sink /health</text>
+  <text x="257" y="494" text-anchor="middle" font-size="9.5" fill="#444444">503 Outage &amp; Recovery</text>
+
+  <rect x="340" y="456" width="132" height="50" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="406" y="478" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111111">3x Postgres + Vault</text>
+  <text x="406" y="494" text-anchor="middle" font-size="9.5" fill="#444444">Log watchdog_runs</text>
+
+  <text x="44" y="534" font-size="10" fill="#333333">Host Endpoints (127.0.0.1 ONLY):</text>
+  <text x="44" y="551" font-size="10" fill="#111111">- Backup Runner &amp; Control UI : 127.0.0.1:8104</text>
+  <text x="44" y="566" font-size="10" fill="#111111">- Grafana Overview Dashboard : 127.0.0.1:3006</text>
+  <text x="44" y="581" font-size="10" fill="#111111">- Standalone n8n Orchestrator: 127.0.0.1:5684</text>
+
+  <rect x="506" y="420" width="586" height="170" rx="6" fill="#fafafa" stroke="#222222" stroke-width="1.2"/>
+  <text x="520" y="440" font-size="12" font-weight="700" fill="#111111">INTERNAL DOCKER NETWORK (dbbak_net — ZERO HOST PORT EXPOSURE)</text>
+
+  <rect x="522" y="456" width="174" height="62" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="609" y="477" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">dbbak-source-pg (PG 16)</text>
+  <text x="609" y="493" text-anchor="middle" font-size="9.5" fill="#444444">app_prod (4 tables, 13,000 rows)</text>
+  <text x="609" y="508" text-anchor="middle" font-size="9.5" fill="#444444">customers/orders/invoices/audit</text>
+
+  <rect x="712" y="456" width="174" height="62" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="799" y="477" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">dbbak-restore-pg (PG 16)</text>
+  <text x="799" y="493" text-anchor="middle" font-size="9.5" fill="#444444">Isolated Restore Sandbox</text>
+  <text x="799" y="508" text-anchor="middle" font-size="9.5" fill="#444444">Ephemeral verify_* DBs</text>
+
+  <rect x="902" y="456" width="174" height="62" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
+  <text x="989" y="477" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">dbbak-meta-pg (PG 16)</text>
+  <text x="989" y="493" text-anchor="middle" font-size="9.5" fill="#444444">Catalog, GFS &amp; RTO History</text>
+  <text x="989" y="508" text-anchor="middle" font-size="9.5" fill="#444444">Backs Control UI &amp; Grafana</text>
+
+  <rect x="522" y="532" width="554" height="44" rx="4" fill="#111111" stroke="#111111" stroke-width="1.2"/>
+  <text x="799" y="551" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Docker Volume: dbbak_vault_data (/vault/*.dump — pg_dump custom -Z 6)</text>
+  <text x="799" y="567" text-anchor="middle" font-size="9.5" fill="#dddddd">30.54x compression | SHA-256 verified before every restore | Never committed to Git (.gitignore)</text>
+</svg>
