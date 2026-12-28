@@ -5,6 +5,7 @@ All notable changes to **Project 14 — n8n Automated Database Backups & Restore
 ## [1.0.0] — 2026-12-21
 
 ### Fixed (2026-12-23)
+- PDF report: Windows commands now print in full. `build-pdf.py` had dropped some backslashes and letters.
 - Redrew the architecture diagrams so text stays inside its boxes and connector lines no longer cut through them. The deck and PDF report use the corrected versions.
 - `bootstrap.sh` and `bootstrap.ps1` now wait for `/healthz/readiness`, so the import and owner setup no longer race the first n8n database migration.
 - Both scripts now give the copied files to the `node` user, so the cleanup inside the container also works on Windows.

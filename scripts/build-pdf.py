@@ -242,14 +242,14 @@ html = f"""<!DOCTYPE html>
 cd n8n-db-backup-restore
 
 # 1. Generate random .env secrets, build runner, start 6 containers, import &amp; publish WF 01-03
-pwsh -NoProfile -File scripts\bootstrap.ps1 -Mode standalone
+pwsh -NoProfile -File scripts\\bootstrap.ps1 -Mode standalone
 
 # 2. Run the 9-check PowerShell 7 live verification suite
-pwsh -NoProfile -File scripts\verify.ps1</div>
+pwsh -NoProfile -File scripts\\verify.ps1</div>
 
   <h3>Mode B: Attach to Existing Project 1 Self-Hosted n8n (https://localhost:8443)</h3>
   <div class="code"># Starts Postgres 16 (x3), backup-runner (:8104), and Grafana (:3006) without a second n8n
-pwsh -NoProfile -File scripts\bootstrap.ps1 -Mode attach
+pwsh -NoProfile -File scripts\\bootstrap.ps1 -Mode attach
 docker network connect dbbak_net n8n</div>
   <p>
     When attaching to Project 1's n8n, add <span class="mono">DBBAK_API_TOKEN</span>, <span class="mono">DBBAK_HMAC_SECRET</span>,
