@@ -1,0 +1,24 @@
+# Runtime secrets & ephemeral state
+.env
+.env.local
+.runtime/
+vault/
+*.dump
+*.sql.gz
+
+# Python & Node caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+
+# Demo temporary artifacts
+demo/_tmp_video/
+*.webm
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
