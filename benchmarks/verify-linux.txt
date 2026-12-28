@@ -1,0 +1,20 @@
+=== Project 14 Live Verification (Bash) ===
+[PASS] Source Postgres 16 healthy
+[PASS] Restore Postgres 16 healthy
+[PASS] Meta Postgres 16 healthy
+[PASS] Postgres containers NOT host-exposed
+[PASS] Source Postgres seeded with 13,000 rows
+[PASS] Backup runner /health HTTP 200
+[PASS] Control UI HTML renders
+[PASS] Grafana /api/health HTTP 200
+[PASS] Grafana dashboard provisioned
+[PASS] Standalone n8n /healthz HTTP 200
+[PASS] WF-01 rejects missing X-DBBak-Token (HTTP 401)
+[PASS] WF-02 rejects invalid X-DBBak-Token (HTTP 401)
+[PASS] WF-02 rejects path-traversal artifact_id (HTTP 400)
+[PASS] Alert Sink rejects invalid HMAC signature (HTTP 401)
+[PASS] WF-01 executes live pg_dump + GFS + signed alert (HTTP 200)
+[PASS] WF-02 executes live pg_restore + 100% hash parity (HTTP 200)
+[PASS] WF-03 watchdog reports healthy (HTTP 200)
+[PASS] HMAC-verified alert deliveries recorded in meta Postgres
+=== Summary: 18 passed, 0 failed ===

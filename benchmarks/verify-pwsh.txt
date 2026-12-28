@@ -1,0 +1,11 @@
+=== Project 14 Live Verification (PowerShell 7) ===
+[PASS] Backup runner /health HTTP 200
+[PASS] Control UI overview API returns KPIs
+[PASS] Grafana /api/health HTTP 200
+[PASS] n8n /healthz HTTP 200
+[PASS] WF-01 rejects unauthorized request (HTTP 401)
+[PASS] WF-02 rejects SQLi/path-traversal artifact_id (HTTP 400)
+[PASS] WF-01 triggers live backup & returns SHA-256
+[PASS] WF-02 triggers live pg_restore & verifies 100% parity
+[PASS] WF-03 watchdog returns healthy
+=== Summary: 9 passed, 0 failed ===
