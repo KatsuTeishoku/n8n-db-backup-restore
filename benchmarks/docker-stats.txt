@@ -1,0 +1,7 @@
+NAME               CPU %     MEM USAGE / LIMIT     MEM %
+dbbak-source-pg    0.01%     42.15MiB / 15.63GiB   0.26%
+dbbak-restore-pg   0.01%     50.5MiB / 15.63GiB    0.32%
+dbbak-meta-pg      0.01%     34.23MiB / 15.63GiB   0.21%
+backup-runner      0.17%     41.15MiB / 15.63GiB   0.26%
+dbbak-grafana      0.29%     161.4MiB / 15.63GiB   1.01%
+dbbak-n8n          0.20%     485.1MiB / 15.63GiB   3.03%

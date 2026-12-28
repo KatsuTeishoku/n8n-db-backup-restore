@@ -1,0 +1,121 @@
+{
+  "project": "Project 14 - n8n Automated Database Backups & Restore Test",
+  "version": "1.0.0",
+  "measured_at_utc": "2026-12-21T06:28:07.628596+00:00",
+  "backup_benchmark": {
+    "runs": 20,
+    "succeeded": 20,
+    "success_rate_pct": 100.0,
+    "wall_time_s": 5.23,
+    "runs_per_sec": 3.82,
+    "pg_dump_throughput_mb_s": 83.64,
+    "pg_dump_p50_ms": 133.32,
+    "pg_dump_p95_ms": 145.2,
+    "e2e_workflow_p50_ms": 256.75,
+    "e2e_workflow_p95_ms": 280.56,
+    "sha256_p50_ms": 0.43,
+    "sha256_p95_ms": 0.45,
+    "avg_file_size_bytes": 389413,
+    "avg_raw_db_bytes": 11893783,
+    "avg_compression_ratio": 30.54,
+    "rows_per_backup": 13000
+  },
+  "restore_benchmark": {
+    "runs": 10,
+    "passed": 10,
+    "pass_rate_pct": 100.0,
+    "parity_matches": 10,
+    "parity_rate_pct": 100.0,
+    "rows_verified_per_run": 13000,
+    "checksum_p50_ms": 0.42,
+    "checksum_p95_ms": 0.46,
+    "pg_restore_p50_ms": 118.23,
+    "pg_restore_p95_ms": 130.15,
+    "integrity_p50_ms": 46.09,
+    "integrity_p95_ms": 52.17,
+    "total_rto_p50_ms": 165.94,
+    "total_rto_p95_ms": 178.57,
+    "e2e_workflow_p50_ms": 282.56,
+    "e2e_workflow_p95_ms": 301.03
+  },
+  "gfs_retention": {
+    "seeded_snapshots": 30,
+    "policy": {
+      "keep_daily": 7,
+      "keep_weekly": 4,
+      "keep_monthly": 3
+    },
+    "expected_retained": 14,
+    "observed_retained": 14,
+    "expected_pruned": 16,
+    "observed_pruned": 16,
+    "rule_accuracy_pct": 100.0,
+    "safety_floor_protected": 1,
+    "safety_floor_ok": true
+  },
+  "tamper_detection": {
+    "artifact_id": "bak-20261221T062804-e657c0",
+    "bytes_flipped": 16,
+    "detected_status": "checksum_failed",
+    "caught_before_pg_restore": true,
+    "critical_hmac_alert_delivered": true,
+    "detection_latency_ms": 78.68,
+    "detection_rate_pct": 100.0
+  },
+  "watchdog_outage_recovery": {
+    "outage_http_status": 503,
+    "outage_detected_status": "critical",
+    "outage_detect_ms": 76.75,
+    "recovery_http_status": 200,
+    "recovery_detected_status": "healthy",
+    "recovery_detect_ms": 67.99
+  },
+  "security_tests": {
+    "missing_token_http": 401,
+    "invalid_hmac_http": 401,
+    "path_traversal_http": 400,
+    "all_passed": true
+  },
+  "resources": {
+    "total_ram_mib": 814.53,
+    "containers": [
+      {
+        "name": "dbbak-source-pg",
+        "cpu": "0.01%",
+        "mem_mib": 42.15,
+        "mem_raw": "42.15MiB / 15.63GiB"
+      },
+      {
+        "name": "dbbak-restore-pg",
+        "cpu": "0.01%",
+        "mem_mib": 50.5,
+        "mem_raw": "50.5MiB / 15.63GiB"
+      },
+      {
+        "name": "dbbak-meta-pg",
+        "cpu": "0.01%",
+        "mem_mib": 34.23,
+        "mem_raw": "34.23MiB / 15.63GiB"
+      },
+      {
+        "name": "backup-runner",
+        "cpu": "0.17%",
+        "mem_mib": 41.15,
+        "mem_raw": "41.15MiB / 15.63GiB"
+      },
+      {
+        "name": "dbbak-grafana",
+        "cpu": "0.29%",
+        "mem_mib": 161.4,
+        "mem_raw": "161.4MiB / 15.63GiB"
+      },
+      {
+        "name": "dbbak-n8n",
+        "cpu": "0.20%",
+        "mem_mib": 485.1,
+        "mem_raw": "485.1MiB / 15.63GiB"
+      }
+    ],
+    "monthly_software_cost_php": 0
+  }
+}

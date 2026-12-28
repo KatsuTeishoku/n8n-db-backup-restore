@@ -1,0 +1,61 @@
+{
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "SEC-01",
+      "title": "All host-exposed ports bound strictly to 127.0.0.1",
+      "passed": true,
+      "detail": "backup-runner=5432/tcp, 127.0.0.1:8104->8104/tcp\ndbbak-n8n=127.0.0.1:5684->5678/tcp\ndbbak-grafana=127.0.0.1:3006->3000/tcp\ndbbak-source-pg=5432/tcp\ndbbak-meta-pg=5432/tcp\ndbbak-restore-pg=5432/tcp"
+    },
+    {
+      "id": "SEC-02",
+      "title": "Source, restore, and metadata Postgres containers not host-exposed",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "id": "SEC-03",
+      "title": "Missing X-DBBak-Token rejected with HTTP 401",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "SEC-04",
+      "title": "Invalid X-DBBak-Token rejected on runner with HTTP 401",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "SEC-05",
+      "title": "Forged HMAC-SHA256 alert signature rejected with HTTP 401",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "SEC-06",
+      "title": "Path-traversal and SQLi artifact_id rejected with HTTP 400",
+      "passed": true,
+      "detail": "n8n=400, runner=400"
+    },
+    {
+      "id": "SEC-07",
+      "title": ".env and .runtime/ excluded from git tracking",
+      "passed": true,
+      "detail": "tracked_files=24"
+    },
+    {
+      "id": "SEC-08",
+      "title": ".env restricted to owner-only permissions (0o600)",
+      "passed": true,
+      "detail": "mode=0o600"
+    },
+    {
+      "id": "SEC-09",
+      "title": "Zero hardcoded secret hits across tracked repo files",
+      "passed": true,
+      "detail": "Scanned 24 tracked files. | Secret hits: 0"
+    }
+  ]
+}
