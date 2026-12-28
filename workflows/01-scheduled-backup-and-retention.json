@@ -1,0 +1,338 @@
+{
+  "id": "dbbak-wf-01",
+  "name": "01 - Scheduled Database Backup & GFS Retention",
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "w1-sched",
+      "name": "Daily Schedule (02:00 PHT)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        140
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 2,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "w1-hook",
+      "name": "Webhook Backup Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        340
+      ],
+      "webhookId": "dbbak-backup",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dbbak-backup",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "w1-auth",
+      "name": "Validate Token & Params",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        240
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json || {};\nconst isWebhook = Boolean(item.headers);\nconst expected = $env.DBBAK_API_TOKEN || '';\nconst provided = isWebhook ? (item.headers['x-dbbak-token'] || item.headers['X-DBBak-Token'] || '') : expected;\nconst crypto = require('crypto');\nlet authorized = false;\nif (expected && provided && provided.length === expected.length) {\n  authorized = crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected));\n}\nconst body = item.body || {};\nreturn [{ json: {\n  authorized,\n  is_webhook: isWebhook,\n  label: body.label || (isWebhook ? 'webhook' : 'scheduled'),\n  keep_daily: body.keep_daily !== undefined ? Number(body.keep_daily) : Number($env.GFS_KEEP_DAILY || 7),\n  keep_weekly: body.keep_weekly !== undefined ? Number(body.keep_weekly) : Number($env.GFS_KEEP_WEEKLY || 4),\n  keep_monthly: body.keep_monthly !== undefined ? Number(body.keep_monthly) : Number($env.GFS_KEEP_MONTHLY || 3),\n  skip_retention: Boolean(body.skip_retention)\n} }];"
+      }
+    },
+    {
+      "id": "w1-if",
+      "name": "Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        540,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "auth-ok",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "w1-401",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Unauthorized: missing or invalid X-DBBak-Token' }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "w1-dump",
+      "name": "Run pg_dump Backup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.RUNNER_URL || 'http://backup-runner:8104') + '/api/backup/run' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-DBBak-Token",
+              "value": "={{ $env.DBBAK_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ label: $json.label }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "w1-ret",
+      "name": "Apply GFS Retention Policy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.RUNNER_URL || 'http://backup-runner:8104') + '/api/retention/apply' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-DBBak-Token",
+              "value": "={{ $env.DBBAK_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ keep_daily: $('Validate Token & Params').first().json.keep_daily, keep_weekly: $('Validate Token & Params').first().json.keep_weekly, keep_monthly: $('Validate Token & Params').first().json.keep_monthly, dry_run: $('Validate Token & Params').first().json.skip_retention }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "w1-sign",
+      "name": "Sign HMAC-SHA256 Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        160
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst bak = $('Run pg_dump Backup').first().json;\nconst ret = $('Apply GFS Retention Policy').first().json;\nconst alertObj = {\n  source_workflow: '01-scheduled-backup-and-retention',\n  severity: 'info',\n  event_type: 'backup_completed',\n  artifact_id: bak.artifact_id,\n  title: `Backup ${bak.artifact_id} completed (${bak.compression_ratio}x ratio)`,\n  summary: `pg_dump ${bak.file_size_bytes} B in ${bak.duration_ms} ms; GFS retained=${ret.retained}, pruned=${ret.pruned}, floor=${ret.protected_floor}`,\n  backup: bak,\n  retention: { run_id: ret.run_id, retained: ret.retained, pruned: ret.pruned, protected_floor: ret.protected_floor }\n};\nconst rawBody = JSON.stringify(alertObj);\nconst sig = 'sha256=' + crypto.createHmac('sha256', $env.DBBAK_HMAC_SECRET || '').update(rawBody).digest('hex');\nreturn [{ json: { rawBody, sig, backup: bak, retention: alertObj.retention } }];"
+      }
+    },
+    {
+      "id": "w1-alert",
+      "name": "Dispatch Signed Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        160
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.RUNNER_URL || 'http://backup-runner:8104') + '/alerts/webhook' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-DBBak-Signature",
+              "value": "={{ $json.sig }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.rawBody }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "w1-resp",
+      "name": "Respond 200 Backup Summary",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'ok', backup: $('Sign HMAC-SHA256 Alert').first().json.backup, retention: $('Sign HMAC-SHA256 Alert').first().json.retention, alert: $json }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily Schedule (02:00 PHT)": {
+      "main": [
+        [
+          {
+            "node": "Validate Token & Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Backup Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate Token & Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Token & Params": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Run pg_dump Backup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run pg_dump Backup": {
+      "main": [
+        [
+          {
+            "node": "Apply GFS Retention Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply GFS Retention Policy": {
+      "main": [
+        [
+          {
+            "node": "Sign HMAC-SHA256 Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign HMAC-SHA256 Alert": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Signed Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch Signed Alert": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Backup Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
