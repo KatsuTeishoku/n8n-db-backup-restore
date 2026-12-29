@@ -217,7 +217,7 @@ html = f"""<!DOCTYPE html>
       </tr>
       <tr>
         <td class="mono">02-scheduled-restore-test.json</td>
-        <td>Daily/Weekly 03:00 PHT + <span class="mono">POST /webhook/dbbak-restore-test</span></td>
+        <td>Daily 03:00 PHT + <span class="mono">POST /webhook/dbbak-restore-test</span></td>
         <td>Token auth + strict regex <span class="mono">artifact_id</span> validation (blocks <span class="mono">../</span> and SQLi with HTTP 400) &rarr; pre-restore SHA-256 check (blocks tampered dumps) &rarr; isolated <span class="mono">pg_restore</span> &rarr; 4-table hash parity + FK smoke + RTO &rarr; <span class="mono">DROP DATABASE</span> &rarr; signed alert.</td>
       </tr>
       <tr>
